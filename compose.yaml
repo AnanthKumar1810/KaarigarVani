@@ -1,0 +1,9 @@
+services:
+  workshop:
+    build: .
+    ports: ["127.0.0.1:8765:8765"]
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+    volumes: ["workshop_data:/data"]
+volumes:
+  workshop_data:

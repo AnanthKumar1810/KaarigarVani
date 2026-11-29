@@ -1,77 +1,62 @@
 # KaarigarVani
 
-A Telugu and English voice-assisted job card for an independent two-wheeler workshop. The mechanic opens a card, speaks charges and corrections, records a payment, and confirms the final balance. Built for the Livelihoods and Small Business theme of Scaler × Wispr Flow Round 2.
+A voice-first repair job card for an owner-mechanic. Add parts, labour and a payment, correct a price in Telugu or English, then hear the amount due from the saved card. A microphone transcript proposes a change. An explicit review step, not the recognizer, authorizes a write.
 
-## Run locally
+## Run it without keys
 
-Install Python 3.11+ and Node.js 22 LTS. Run from the repository root.
+Requires Python 3.10 or newer. There are no package installs.
 
-~~~sh
-python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# macOS or Linux
-# source .venv/bin/activate
-python -m pip install -r requirements-dev.txt
-npm --prefix frontend ci
-npm --prefix frontend run build
-python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
-~~~
+```sh
+python3 app.py
+```
 
-Open http://127.0.0.1:8000. The FastAPI server serves the built React app from the same origin. For frontend development, start the backend and run `npm --prefix frontend run dev` in another terminal, then open the URL Vite prints. API documentation is at http://127.0.0.1:8000/docs.
+On Windows use `py app.py`. Open **http://localhost:8765/**. Create a card, then click **Add items + payment**, **Correct labour · తెలుగు**, and **Listen to balance**. The final card should show **₹400 total, ₹200 paid, ₹200 due**; reload to confirm SQLite persistence. English audio is synthesized offline from bundled word clips. No-key mode supports typed commands, example transcripts and optional browser recognition if your browser provides it. That recognition may use a browser-vendor service and is not guaranteed to work offline. Telugu audio uses a supported installed device voice or Sarvam; the saved Telugu text is always displayed.
 
-### Keyless mode and Sarvam
+Optional: `docker compose up --build` uses the included loopback-only Compose config and a named data volume. Docker is not needed for the normal path.
 
-- **Keyless** starts with zero credentials. Select a sample transcript or type a command, then select **Run command**. The visible readback comes from the same transaction engine as the live voice path. Playback can use a locally installed browser voice for the selected language when available.
-- **Sarvam** uses the server's `SARVAM_API_KEY`. Copy `.env.example` to `.env`, set the key locally, then restart. Tap **Push to talk**, speak one short command, and tap again to stop. Recording stops automatically at 18 seconds. Check or edit the transcript, then run it. Choose Telugu for predominantly Telugu speech and English for predominantly English speech. Provider errors leave typed interaction available. Playback uses Bulbul or an available local voice.
-- Microphone and clipboard access require localhost or HTTPS. A phone using a workshop computer's LAN IP needs an HTTPS origin. Raw microphone recordings are forwarded to Sarvam when voice is enabled and are not written to SQLite. Command receipts retain transcripts locally. Use fictional job data for a public demo.
-- The app is a single-workshop, trusted local prototype. Keep it bound to loopback for real data. An internet deployment would require authentication, shop isolation, request limits and a retention policy.
+## Try the real microphone
 
-### Docker (optional)
+On Windows PowerShell set `$env:SARVAM_API_KEY = 'your-local-key'` before running the server. On macOS/Linux set `export SARVAM_API_KEY='your-local-key'`. Keep the key on your machine, never in the frontend, a screenshot or the repository. Use a current Chromium browser on localhost, allow mic access, then record a short command and stop. Recordings go to Sarvam when configured; use a non-sensitive demonstration job label. Sarvam's current product pricing and data terms apply.
 
-~~~sh
-docker build -t kaarigarvani .
-docker run --rm -p 127.0.0.1:8000:8000 -v kaarigar-data:/data kaarigarvani
-~~~
+1. Say **“Add parts 150; add labour 300; paid 200”** as separate turns if speech-to-text does not supply separators. For each voice proposal, hear or read it, then tap **Confirm and save** or say **“confirm change”**. In Telugu use **“నిర్ధారించు”**. Casual “yes” and “అవును” are ignored.
+2. Say **“కూలి 250 కి మార్చు.”** The visible card must stay at ₹450 before approval. Review the new price, confirm, and hear or read the new ₹200 balance from stored values.
+3. Say **“బాకీ చెప్పు”** or **“repeat”** to hear it again. Record starts only on request and stops any current readback. Delete/finalize and unusual adjustments require confirmation. Undo is a button or typed command, not a voice mutation.
 
-Set the key as an environment variable on your host and pass `-e SARVAM_API_KEY` to `docker run` if needed. The volume persists cards. `KAARIGAR_DB` sets the database path in a non-Docker run.
+Other commands: `add engine oil 180`, `change labour to 250`, `increase labour by 10`, `remove brake pads`, `paid 50`, `balance`, `cancel`, `finish`. Fixed catalogue: parts, labour, engine oil, brake cable, clutch cable, brake pads, and their documented UI aliases. For ambiguous “cable” say the full part name. For text batches use semicolons; all changes succeed or all roll back. The app supports a bounded grammar, not arbitrary conversation.
 
-## Example commands
+## Voice design and comparison
 
-| Purpose | English | Telugu or mixed |
-| --- | --- | --- |
-| Create | New job for Activa | కొత్త జాబ్ కార్డ్ Activa |
-| Add charge | Add engine oil for 650 | ఇంజిన్ ఆయిల్ ౬౫౦ జోడించు |
-| Correct a price | Set labour to 250 | లేబర్ రెండు వందల యాభై చేయి |
-| Remove a charge | Remove rear brake pads | వెనుక బ్రేక్ ప్యాడ్లు తీసేయి |
-| Record a payment | Record payment of 500.50 | పేమెంట్ ఐదు వందలు |
-| Review | Review | మొత్తం చెప్పు |
-| Undo | Undo | వెనక్కి తీసుకో |
-| Request finalization | Save job card | సేవ్ చేయి |
-| Confirm or cancel | Confirm / Cancel | అవును / వద్దు |
+```text
+Push-to-talk / optional acoustic endpointing
+  -> Sarvam Saaras v4 codemix + workshop keyterms
+  -> bilingual allowlisted parser -> proposal bound to current version
+  -> explicit confirmation -> SQLite transaction and audit trail
+  -> readback generated from saved numbers -> Bulbul v4 / offline English
+```
 
-Each of the seven catalog entries can appear once per card. Use **Set** to change an existing charge. Speak one intent at a time. Prices accept digits with up to two decimal places, common English number words and a limited set of Telugu number words. Vehicle creation accepts listed two-wheeler model names or a registration. Final cards are available in **Recent cards** and can be copied as a customer summary.
+This adapts [InterviewMirror turn policy](https://github.com/AnanthKumar1810/Interview-mirror-ai/blob/main/rtc_policy.py), [turn lab](https://github.com/AnanthKumar1810/Interview-mirror-ai/blob/main/rtc_turn_lab.py) and [stage timing](https://github.com/AnanthKumar1810/Interview-mirror-ai/blob/main/voice_pipeline.py). The app requests browser echo cancellation, noise suppression and gain control. Starting a new turn cancels in-flight audio playback/loading; a generation guard drops late audio and card versions guard stale proposals. The optional acoustic endpoint uses two RMS thresholds, a minimum speech period and just over one second of silence. Manual stop stays default because long hesitations can be meaningful in monetary speech. Workshop vocabulary is passed as Saaras keyterms, not a guarantee of recognition.
 
-## How edits stay consistent
+| Option | Setting | Scope |
+|---|---|---|
+| Raw capture | Default | Browser audio controls; no server filter |
+| Speech bandpass | `KV_AUDIO_PROFILE=bandpass` | Optional FFmpeg; 90–7,300 Hz |
+| Spectral denoise | `KV_AUDIO_PROFILE=denoise` | Optional FFmpeg FFT denoise; raw fallback if unavailable |
+| Silero v6 | `KV_SILERO_MODEL=/path/to/silero_vad.onnx` | Optional NumPy + ONNX Runtime + FFmpeg; post-capture diagnostic only |
+| Sarvam realtime | `python -m labs.compare_stt ... --realtime` | Separate opt-in replay evaluation, not the browser default; final events only |
 
-MediaRecorder → Saaras v4 REST with code-mixed output → editable transcript → catalog grammar → SQLite transaction → deterministic readback → optional Bulbul v3 playback. The bounded grammar is the only action proposer.
+See [voice validation and limits](docs/VALIDATION.md) for the synthetic noise experiment and the real-speech protocol. [Saaras REST](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) · [Bulbul REST](https://docs.sarvam.ai/api-reference/text-to-speech/convert) · [Saaras realtime](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/realtime-streaming). LiveKit, InterviewMirror’s semantic interview detector and LLM acknowledgement cache are not required for this app’s push-to-talk interaction and are not in the production path.
 
-- Amounts are stored as integer paise. Payments and reductions cannot make the balance negative.
-- A normal charge, payment or price correction updates the draft and returns its exact amount and balance. An unchanged price generates no write to the card.
-- Removing an item, changing a price outside 0.2–5× its existing value, or finalizing requires a second action. Confirmation is bound to the pending proposal and its card revision. Ambiguous commands leave the card unchanged. Use the exact target after a clarification.
-- SQLite writes the event and retry receipt in one transaction. Identical retries reuse the original result, stale revisions return HTTP 409, and undo appends an event with the original edit ID. A second intentional payment for the same amount uses a new ID. Pending actions persist across reloads. A confirmed finalization locks the card.
+## Data and prototype boundary
 
-## Verification
+All prices are integer paise. SQLite persists card edits, review state and compensating undo events. Duplicate request IDs cannot charge twice; stale card versions fail closed. Request fingerprints are digests, not raw transcripts, and the app does not save raw audio. Local data defaults to `data/kaarigar.sqlite3`; use `--db path` for a separate workspace. The audit uses structured actions and does not promise cryptographic immutability. This is a local single-shop prototype, not a public service or a GST invoice/payment processor. Do not expose it externally before adding authentication, authorization and deployment controls. The only outside providers are the configured Sarvam API and opt-in browser voice services.
 
-~~~sh
-python -m pytest -q
-python -m evaluation.replay
-python -m evaluation.replay --url http://127.0.0.1:8000
-~~~
+## Checks
 
-The fixture replay uses synthetic transcripts and checks status, financial state, revision and finalization. The optional audio harness compares the recognized action, target and amount with annotated consented clips and reports STT latency. Copy `evaluation/audio-manifest.example.json`, add 10–15 actual English, Telugu and code-mixed recordings under quiet and workshop-noise conditions, and run `python -m evaluation.audio_check path/to/manifest.json` against a Sarvam-enabled server. The result can contain transcripts, so use fictional data.
+```sh
+python3 -m unittest discover -s tests -v
+node --test tests/turn.test.mjs
+node tests/browser.mjs
+node tests/browser.mjs --voice-mock
+```
 
-See [validation results](docs/VALIDATION.md), the [Round 2 pitch deck](docs/KaarigarVani-Round-2.pdf) and the [demo storyboard](docs/DEMO.md).
-
-Provider reference · [Saaras REST](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) · [Bulbul REST](https://docs.sarvam.ai/api-reference/text-to-speech/convert) · [Sarvam pricing](https://docs.sarvam.ai/api/getting-started/pricing).
-
+The last two use Node 22+ and Chromium (set `CHROMIUM` if needed). The voice-mock check uses Chromium's fake microphone and a mocked upstream; it verifies integration, not real recognition accuracy.

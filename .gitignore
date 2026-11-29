@@ -1,10 +1,6 @@
-.env
-.venv/
 __pycache__/
-.pytest_cache/
-*.sqlite*
+*.py[cod]
 data/
-node_modules/
-dist/
-test-results/
-playwright-report/
+*.sqlite*
+.env
+.DS_Store

@@ -1,5 +1,0 @@
-[
-  {"file":"quiet-te-oil.wav","language":"te-IN","condition":"Telugu, quiet","expected":{"kind":"add","target":"engine oil","paise":65000}},
-  {"file":"noise-en-labour.webm","language":"en-IN","condition":"English, workshop noise","existing":["labour"],"expected":{"kind":"set","target":"labour","paise":25000}},
-  {"file":"noise-mixed-payment.m4a","language":"te-IN","condition":"Telugu/English, workshop noise","expected":{"kind":"payment","target":"","paise":50000}}
-]

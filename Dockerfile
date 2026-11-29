@@ -1,18 +1,10 @@
-FROM node:22-bookworm-slim AS frontend
-WORKDIR /src
-COPY frontend/package*.json ./
-RUN npm ci
-COPY frontend/ ./
-RUN npm run build
-
 FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 KV_HOST=0.0.0.0 KV_DB=/data/kaarigar.sqlite3
 WORKDIR /app
-ENV PYTHONUNBUFFERED=1 KAARIGAR_DB=/data/kaarigar.sqlite3
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
-COPY app ./app
-COPY --from=frontend /src/dist ./frontend/dist
-RUN mkdir /data
-VOLUME ["/data"]
-EXPOSE 8000
-CMD ["python","-m","uvicorn","app.main:create_app","--factory","--host","0.0.0.0","--port","8000"]
+RUN mkdir -p /data && chown 10001:10001 /data
+COPY app.py engine.py store.py voice.py audio_processing.py ./
+COPY web/ web/
+COPY audio/ audio/
+USER 10001:10001
+EXPOSE 8765
+CMD ["python","app.py"]

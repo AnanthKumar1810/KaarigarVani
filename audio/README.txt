@@ -1,0 +1,1 @@
+English word clips were generated with FFmpeg's Flite filter using the bundled slt synthetic voice. No human recording or cloud API was used. These clips make English balance playback possible with no network or user-supplied API key.
