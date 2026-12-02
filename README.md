@@ -2,6 +2,8 @@
 
 A voice-first repair job card for an owner-mechanic. Add parts, labour and a payment, correct a price in Telugu or English, then hear the amount due from the saved card. A microphone transcript proposes a change. An explicit review step, not the recognizer, authorizes a write.
 
+The workshop desk interface has a responsive two-column layout on larger screens and a stacked layout on phones. Create or reopen cards on the left, then review saved totals, items, readback and history on the right. The review panel appears whenever a command needs confirmation. The interface uses system font fallbacks and self-hosted assets so it also works without external font services.
+
 ## Run it without keys
 
 Requires Python 3.10 or newer. There are no package installs.

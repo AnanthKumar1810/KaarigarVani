@@ -10,6 +10,7 @@ const port=17701;
 const base='http://127.0.0.1:'+port;
 const cmd=process.argv.includes('--voice-mock')?'tests/provider_fixture.py':'app.py';
 const fake=cmd.includes('fixture');
+const mobile=process.argv.includes('--mobile');
 const py=spawn('python3',[cmd,'--port',String(port),'--db',join(out,'cards.sqlite')],{env:{...process.env,SARVAM_API_KEY:''},stdio:['ignore','ignore','pipe']});
 let c,ws; const browserErrors=[]; const faults=[];
 py.stderr.on('data',d=>faults.push(String(d)));
@@ -37,6 +38,7 @@ try{
   const get=id=>run('document.getElementById('+JSON.stringify(id)+').textContent');
   const click=id=>run('document.getElementById('+JSON.stringify(id)+').click()');
   await call('Page.enable');await call('Runtime.enable');
+  if(mobile)await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await eventually(async()=> (await get('mode'))===(fake?'Sarvam voice configured':'No-key mode') && await run("!document.querySelector('#create').disabled"));
   await run("document.querySelector('#job').value='Bike 07 · workshop test';document.querySelector('#new-card').requestSubmit()");
   await eventually(async()=> (await get('card-label')).includes('Bike 07'));
@@ -61,6 +63,12 @@ try{
   await eventually(async()=> (await get('due')).includes('200.00'));
   assert.match(await run("document.querySelector('#cards').value"),/^[a-f0-9]{32}$/);
   assert.deepEqual(browserErrors,[]);
+  if(mobile){
+    const layout=await run(`(()=>{const rect=id=>{const r=document.getElementById(id).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}};return {width:innerWidth,scroll:document.documentElement.scrollWidth,desk:rect('input-title'),card:rect('card-title'),create:rect('create'),mic:rect('mic'),send:rect('send'),due:rect('due')}})()`);
+    assert.equal(layout.width,390);assert(layout.scroll<=layout.width,JSON.stringify(layout));
+    assert(layout.card.top>layout.desk.bottom,JSON.stringify(layout));
+    for(const key of ['create','mic','send','due'])assert(layout[key].left>=0&&layout[key].right<=layout.width,JSON.stringify(layout));
+  }
   if(process.env.SCREENSHOT_PATH){const shot=await call('Page.captureScreenshot',{format:'png'});writeFileSync(process.env.SCREENSHOT_PATH,Buffer.from(shot.data,'base64'));}
   console.log(fake?'PASS Chromium: fake microphone captured and encoded WebM, mocked STT, uncommitted review, confirmation, WAV decode and reload.':'PASS Chromium: keyless create, English batch, Telugu correction, committed balance, offline WAV decode and reload.');
 }catch(e){console.error(faults.join(''));throw e}
