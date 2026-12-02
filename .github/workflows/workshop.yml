@@ -1,0 +1,35 @@
+name: Workshop checks
+on:
+  push:
+    branches: [main, feature/workshop-desk-interface]
+  pull_request:
+    branches: [main]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Python and turn checks
+        run: |
+          python3 -m unittest discover -s tests -v
+          node --test tests/turn.test.mjs
+      - name: Desktop, phone and microphone browser flows
+        run: |
+          CHROMIUM="$(find "$HOME/.cache/ms-playwright" -path '*/chrome-linux64/chrome' -type f | head -1)"
+          if [ -z "$CHROMIUM" ]; then CHROMIUM="$(find "$HOME/.cache/ms-playwright" -path '*/chrome-linux/chrome' -type f | head -1)"; fi
+          test -n "$CHROMIUM"
+          export CHROMIUM
+          node tests/browser.mjs
+          node tests/browser.mjs --mobile
+          node tests/browser.mjs --voice-mock

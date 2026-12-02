@@ -1,55 +1,52 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#132725">
-<title>KaarigarVani · Workshop job cards</title>
-<link rel="stylesheet" href="/style.css">
-<script type="module" src="/app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f6b68">
+  <title>KaarigarVani — Workshop Job-Card Desk</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
-<header><div class="wrap mast">
-  <a class="brand" href="/"><span class="mark" aria-hidden="true">KV</span><span>KaarigarVani<small>WORKSHOP JOB CARDS</small></span></a>
-  <span id="mode" class="tag">Checking voice setup…</span>
-</div></header>
-<main class="wrap">
-  <section class="hero"><p class="eyebrow">THE OWNER-MECHANIC’S DESK</p><h1>Speak the job.<br>Check the balance.</h1><p>Build a repair card in Telugu or English. Review what was heard before speech changes the bill.</p></section>
-  <div class="layout">
-    <section class="panel" aria-labelledby="input-title">
-      <div class="paneltitle"><h2 id="input-title">Workshop desk</h2><span class="step">01 / INPUT</span></div>
-      <form id="new-card"><label for="job">New job label</label><div class="inline"><input id="job" placeholder="e.g. Bike 07 · brake service" maxlength="60" required><button class="secondary" id="create" type="submit">Create</button></div></form>
-      <label for="cards">Open a saved card</label><select id="cards"><option value="">No cards yet</option></select>
-      <hr>
-      <div class="inline stack"><div class="grow"><label for="lang">Spoken readback language</label><select id="lang"><option value="en-IN">English</option><option value="te-IN">తెలుగు · Telugu</option></select></div><button id="mic" class="mic" type="button" disabled><span aria-hidden="true">●</span> Record command</button></div>
-      <label id="auto-label" class="check" hidden><input type="checkbox" id="auto-stop"> Auto-stop after a pause (optional)</label>
-      <p id="mic-help" class="hint">Use the microphone, or type a transcript below.</p>
-      <form id="command-form"><label for="command">Transcript or command</label><div class="inline"><input id="command" maxlength="400" autocomplete="off" placeholder="change labour to 250" required><button class="primary" id="send" type="submit">Run</button></div></form>
-      <p id="heard" class="hint" hidden></p>
-      <p id="timing" class="hint" hidden></p>
-      <div class="examples" aria-label="Example commands">
-        <button type="button" data-example="add parts 150; add labour 300; paid 200">Add items + payment</button>
-        <button type="button" data-example="కూలి 250 కి మార్చు">Correct labour · తెలుగు</button>
-        <button type="button" data-example="బాకీ చెప్పు">Read balance · తెలుగు</button>
-      </div>
-      <p id="status" class="status" aria-live="polite">Create a card to get started.</p>
-      <div id="approval" class="approval" hidden>
-        <h3>Check before saving</h3><p id="proposal"></p><div class="inline">
-        <button type="button" id="confirm" class="primary">Confirm and save</button><button type="button" id="cancel" class="secondary">Cancel</button><button type="button" id="listen-proposal" class="secondary">▶ Hear change</button></div>
-        <p class="hint">You can also say “confirm change” or “నిర్ధారించు”. A casual “yes” never saves.</p>
-      </div>
+  <header class="site-header">
+    <div class="wrap mast">
+      <a class="brand" href="/" aria-label="KaarigarVani home"><span class="mark" aria-hidden="true">క</span><span>KaarigarVani<small>WORKSHOP JOB-CARD DESK</small></span></a>
+      <span id="mode" class="mode" role="status">Checking voice setup…</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">MADE FOR THE WORKSHOP FLOOR</p><h1 id="page-title">Every job, accounted for.</h1><p class="intro-copy">Create a repair card, speak or type an update, and check the amount due. Changes are saved only after you review them.</p></div>
+      <div class="intro-note"><span class="note-icon" aria-hidden="true">✓</span><span>Built for quick English and Telugu job-card updates.</span></div>
     </section>
-    <section class="panel receipt" aria-labelledby="card-title">
-      <div class="paneltitle"><h2 id="card-title">Job card</h2><span id="version" class="step">02 / SAVED</span></div>
-      <p id="card-label" class="card-label">No job selected</p>
-      <div class="balance"><div><span>Total</span><strong id="total">₹0.00</strong></div><div><span>Paid</span><strong id="paid">₹0.00</strong></div><div><span>Balance due</span><strong id="due">₹0.00</strong></div></div>
-      <ul id="items" class="lines"><li class="muted">Saved parts and labour will appear here.</li></ul>
-      <p id="readback" class="readback" aria-live="polite">Readback uses the saved card, not the transcript.</p>
-      <div class="inline actions"><button type="button" class="secondary" id="listen">▶ Listen to balance</button><button type="button" class="secondary" id="undo">Undo</button><button type="button" class="secondary" id="finish">Finalize</button></div>
-      <details><summary>Saved changes</summary><ol class="audit" id="events"><li>No saved changes yet.</li></ol></details>
-    </section>
-  </div>
-  <footer>Local prototype · Rupees tracked in paise · No raw audio saved by this app</footer>
-</main>
+    <div class="layout">
+      <section class="panel desk" aria-labelledby="input-title">
+        <div class="panel-title"><div><p class="eyebrow">01 / YOUR WORKSPACE</p><h2 id="input-title">Workshop desk</h2></div><span class="panel-icon" aria-hidden="true">✎</span></div>
+        <form id="new-card" class="field-block"><label for="job">Start a new job card</label><div class="inline"><input id="job" placeholder="e.g. Bike 07 · brake service" maxlength="60" required><button class="primary" id="create" type="submit">Create card</button></div></form>
+        <div class="field-block"><label for="cards">Or open a saved card</label><select id="cards"><option value="">No cards yet</option></select></div>
+        <div class="divider"></div>
+        <div class="section-heading"><div><p class="eyebrow">VOICE COMMAND</p><h3>Tell us what changed</h3></div><span class="optional">OR TYPE BELOW</span></div>
+        <div class="voice-controls"><div class="grow"><label for="lang">Readback language</label><select id="lang"><option value="en-IN">English</option><option value="te-IN">తెలుగు · Telugu</option></select></div><button id="mic" class="mic" type="button" disabled><span aria-hidden="true">●</span> Record command</button></div>
+        <label id="auto-label" class="check" hidden><input type="checkbox" id="auto-stop"> Auto-stop after a pause (optional)</label>
+        <p id="mic-help" class="hint">Use the microphone, or type a transcript below.</p>
+        <form id="command-form" class="field-block"><label for="command">Transcript or command</label><div class="inline"><input id="command" maxlength="400" autocomplete="off" placeholder="e.g. change labour to 250" required><button class="primary" id="send" type="submit">Run command</button></div></form>
+        <p id="heard" class="hint heard" hidden></p><p id="timing" class="hint" hidden></p>
+        <div class="examples" aria-label="Example commands"><span class="examples-title">TRY AN EXAMPLE</span><div class="example-list"><button type="button" data-example="add parts 150; add labour 300; paid 200">Add items + payment</button><button type="button" data-example="కూలి 250 కి మార్చు" lang="te">Correct labour · తెలుగు</button><button type="button" data-example="బాకీ చెప్పు" lang="te">Read balance · తెలుగు</button></div></div>
+        <p id="status" class="status" role="status" aria-live="polite">Create a card to get started.</p>
+        <div id="approval" class="approval" hidden><span class="approval-tag">REVIEW REQUIRED</span><h3>Check before saving</h3><p id="proposal"></p><div class="inline actions"><button type="button" id="confirm" class="primary">Confirm and save</button><button type="button" id="cancel" class="secondary">Cancel</button><button type="button" id="listen-proposal" class="secondary">▶ Hear change</button></div><p class="hint">Say “confirm change” or “నిర్ధారించు” to save by voice. A casual “yes” will not save.</p></div>
+      </section>
+      <section class="panel receipt" aria-labelledby="card-title">
+        <div class="panel-title"><div><p class="eyebrow">02 / SAVED DETAILS</p><h2 id="card-title">Job card</h2></div><span id="version" class="version">NO CARD</span></div>
+        <div class="job-heading"><span>JOB NAME</span><p id="card-label" class="card-label">No job selected</p></div>
+        <div class="balance"><div><span>Total</span><strong id="total" class="num">₹0.00</strong></div><div><span>Paid</span><strong id="paid" class="num">₹0.00</strong></div><div class="due-row"><span>Balance due</span><strong id="due" class="num">₹0.00</strong></div></div>
+        <div class="items-header"><h3>Parts &amp; labour</h3><span>SAVED LINE ITEMS</span></div><ul id="items" class="lines"><li class="muted">Saved parts and labour will appear here.</li></ul>
+        <div class="readback-box"><span class="readback-icon" aria-hidden="true">◉</span><p id="readback" class="readback" aria-live="polite">Readback uses the saved card, not the transcript.</p></div>
+        <div class="inline actions card-actions"><button type="button" class="secondary" id="listen">▶ Listen to balance</button><button type="button" class="secondary" id="undo">↶ Undo</button><button type="button" class="secondary" id="finish">Finalize</button></div>
+        <details class="history"><summary>Saved changes</summary><ol class="audit" id="events"><li>No saved changes yet.</li></ol></details>
+      </section>
+    </div>
+    <footer><span>KaarigarVani · Local workshop prototype</span><span>Amounts in rupees · Raw audio is not saved by this app</span></footer>
+  </main>
 </body>
 </html>
