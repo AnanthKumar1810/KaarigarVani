@@ -17,7 +17,7 @@ async function api(path,{method='GET',body,binary=false,signal}={}){
 }
 function controls(){
   const record=!!state.rec;
-  for(const id of ['create','cards','lang','auto-stop'])g(id).disabled=state.busy||record||state.starting;
+  for(const id of ['create','sample-job','cards','lang','auto-stop'])g(id).disabled=state.busy||record||state.starting;
   for(const id of ['send','command'])g(id).disabled=!state.card||state.busy||record||state.starting;
   for(const id of ['undo','finish','confirm','cancel','listen','listen-proposal'])g(id).disabled=!state.card||state.busy||record||state.starting||(['undo','finish'].includes(id)&&state.card.finalized);
   g('mic').disabled=!state.card||state.busy||state.starting||(!state.serverVoice&&!recognitionClass);
@@ -186,6 +186,11 @@ async function toggle(){
   finally{state.starting=false;recording(!!state.rec)}
 }
 g('new-card').addEventListener('submit',createCard);
+g('sample-job').addEventListener('click', () => {
+  const job = g('job');
+  if (!job.value.trim()) job.value = 'Sample bike · brake service';
+  job.focus();
+});
 g('cards').addEventListener('change',async e=>{state.busy=true;controls();try{await openCard(e.target.value);status('Saved card loaded.')}catch(err){status(err.message,true)}finally{state.busy=false;controls()}});
 g('lang').addEventListener('change',()=>{stopAudio();render()});
 g('command-form').addEventListener('submit',e=>{e.preventDefault();const cmd=g('command').value;void submit(cmd,cmd===state.heard?'microphone':fixtures.has(cmd)?'fixture':'text')});

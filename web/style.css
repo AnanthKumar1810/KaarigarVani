@@ -119,3 +119,6 @@ footer { display: flex; justify-content: space-between; gap: 16px; padding: 25px
   .approval .actions button { white-space: normal; }
   footer { flex-direction: column; gap: 3px; }
 }
+
+.sample-start { margin: 0 0 1rem; }
+.sample-start .hint { margin: .35rem 0 0; }

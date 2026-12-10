@@ -1,5 +1,13 @@
 # KaarigarVani
 
+## Review the project
+
+Review a bilingual repair-card correction and see when the saved balance changes.
+
+**Try it.** Run `python3 app.py` (Windows `py app.py`) and open `http://localhost:8765/`. Use **Use sample job name**, create the card, then try the example commands. After the correction, the saved card shows ₹400 total, ₹200 paid and ₹200 due.
+
+For a browser-only walkthrough, clone or download the repository and open [`review/index.html`](review/index.html). The example cases require no account or API key.
+
 A voice-first repair job card for an owner-mechanic. Add parts, labour and a payment, correct a price in Telugu or English, then hear the amount due from the saved card. A microphone transcript proposes a change. An explicit review step, not the recognizer, authorizes a write.
 
 The workshop desk interface has a responsive two-column layout on larger screens and a stacked layout on phones. Create or reopen cards on the left, then review saved totals, items, readback and history on the right. The review panel appears whenever a command needs confirmation. The interface uses system font fallbacks and self-hosted assets so it also works without external font services.
